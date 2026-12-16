@@ -248,9 +248,9 @@ class game_sdk_t
 public:
     void init();
     int (*GetHp)(void *player);
-// REMOVED (not in ob56):     bool (*get_IsCatapultFalling)(void *);
+    bool (*get_IsCatapultFalling)(void *);
     void (*OnStopCatapultFalling)(void *);
-// REMOVED (not in ob56):     Vector3 (*get_AttackableCenterWS)(void* player);
+    Vector3 (*get_AttackableCenterWS)(void* player);
     void* (*PlayerWeaponOnHand)(void* Player);
     Vector3 (*CameraPosition)(void* Player);
     void* (*PlayerTakeDamage)(void* Player, void* DamageInfo, void* DamagerWeaponDynamicInfo, void* CheckParams, uint DamagerVehicleID);
@@ -258,7 +258,7 @@ public:
     void (*PlayerNetworkStopFire)(void* Player, void* WeaponOnHand);
     void* (*GameFacadeCurrentLocalPlayer)();
     Vector3 (*PlayerHeadPosition)(void* Player);
-// REMOVED (not in ob56):     void (*spofNick)(void* player, monoString* nick);
+    void (*spofNick)(void* player, monoString* nick);
     void* (*GetWeaponOnHand)(void*);
     void (*StartWholeBodyFiring)(void*, void*);
     void* (*GetLocalPlayer_Facade)();
@@ -295,9 +295,9 @@ game_sdk_t *game_sdk = new game_sdk_t();
 
 void game_sdk_t::init()
 {
-// REMOVED (not in ob56):     this->get_IsCatapultFalling = (bool (*)(void *))getRealOffset(oxo("0x105133A20"));
+    this->get_IsCatapultFalling = (bool (*)(void *))getRealOffset(oxo("0x105B03378"));
     this->OnStopCatapultFalling = (void (*)(void *))getRealOffset(oxo("0x105BE9E98"));
-// REMOVED (not in ob56):     this->get_AttackableCenterWS = (Vector3(*)(void*))getRealOffset(oxo("0x105140EF0"));
+    this->get_AttackableCenterWS = (Vector3(*)(void*))getRealOffset(oxo("0x105B21214"));
     this->PlayerWeaponOnHand = (void*(*)(void*))getRealOffset(oxo("0x1051414FC"));
     this->CameraPosition = (Vector3(*)(void*))getRealOffset(oxo("0x108DA9F3C"));
     this->PlayerTakeDamage = (void*(*)(void*,void*,void*,void*,uint))getRealOffset(oxo("0x105776F64"));
@@ -305,7 +305,7 @@ void game_sdk_t::init()
     this->PlayerNetworkStopFire = (void(*)(void*,void*))getRealOffset(oxo("0x105778CC8"));
     this->GameFacadeCurrentLocalPlayer = (void*(*)())getRealOffset(oxo("0x105DB83E4"));
     this->PlayerHeadPosition = (Vector3(*)(void*))getRealOffset(oxo("0x1054C43D4"));
-// REMOVED (not in ob56):     this->spofNick = (void(*)(void*, monoString*))getRealOffset(oxo("0x105B15AF4"));
+    this->spofNick = (void(*)(void*, monoString*))getRealOffset(oxo("0x105B15AF4"));
     this->GetHp = (int (*)(void *))getRealOffset(oxo("0x1054A4CA4")); // public int get_CurHP() { }
     this->Component_GetTransform = (void *(*)(void *))getRealOffset(oxo("0x109289418"));
     this->get_position = (Vector3(*)(void *))getRealOffset(oxo("0x10929B730"));
@@ -412,8 +412,8 @@ static monoString* U3DStr(const char* str) {
     return String_CreateString(NULL, str);
 }
 
-// REMOVED (not in ob56): static void spofNick(void* players) {
-// REMOVED (not in ob56):     game_sdk->spofNick(players, U3DStr("[FF33CC] [99FF00]ZOLDIK [7FFF00]XIT [CC34BA] [FF0000] [00FFFF][99FF00]"));
+static void spofNick(void* players) {
+    game_sdk->spofNick(players, U3DStr("[FF33CC] [99FF00]ZOLDIK [7FFF00]XIT [CC34BA] [FF0000] [00FFFF][99FF00]"));
 }
 
 static void* Current_Local_Player() {
