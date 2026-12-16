@@ -1,4 +1,6 @@
-﻿#include "fishhook.h"
+﻿#include <stdint.h>
+#include "fishhook.h"
+typedef unsigned int uint;
 #include <dlfcn.h>
 #include <mach-o/loader.h>
 #include <mach-o/nlist.h>
@@ -129,3 +131,4 @@ int rebind_symbols(struct rebinding rebindings[], size_t rebindings_nel) {
     }
     return 0;
 }
+

@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 set -e
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 MINVER=12.0
@@ -14,3 +14,4 @@ xcrun ar rcs bypass.a bypass.o fishhook.o
 echo ""
 echo "built: $(pwd)/bypass.a"
 ls -la bypass.a
+
