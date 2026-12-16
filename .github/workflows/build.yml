@@ -15,11 +15,12 @@ jobs:
           git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
           mkdir -p $THEOS/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | head -1)
+          # pick the newest iPhoneOS SDK (16.5 preferred)
+          SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | sort -V | tail -1)
+          echo "Using SDK: $SDK"
           cp -r "$SDK" $THEOS/sdks/
           curl -fsSL https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
           chmod +x $THEOS/bin/ldid
-          # symlink system clang into theos's expected toolchain location
           mkdir -p $THEOS/toolchain/linux/iphone/bin
           ln -sf /usr/bin/clang   $THEOS/toolchain/linux/iphone/bin/clang
           ln -sf /usr/bin/clang++ $THEOS/toolchain/linux/iphone/bin/clang++
