@@ -5,12 +5,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install clang + lld + llvm
+      - name: Install clang llvm
         run: sudo apt-get update -qq && sudo apt-get install -y -qq clang lld llvm
-      - name: Build fishhook + bypass
+      - name: Build
         run: |
-          clang -target arm64-apple-ios12.0 -c fishhook.c -o fishhook.o
-          clang++ -target arm64-apple-ios12.0 -std=c++17 -fobjc-arc -c bypass.mm -o bypass.o
+          # stub Foundation/UIKit for Linux
+          mkdir -p stubs/Foundation stubs/UIKit
+          cat > stubs/Foundation/Foundation.h <<'EOF'
+          #pragma once
+          #import <objc/objc.h>
+          typedef signed char BOOL;
+          #define YES ((BOOL)1)
+          #define NO  ((BOOL)0)
+          #define nil ((id)0)
+          @interface NSObject { Class isa; } @end
+          @interface NSString : NSObject
+          - (const char*)UTF8String;
+          @end
+          @interface NSError : NSObject @end
+          @interface NSArray : NSObject @end
+          @interface NSDictionary : NSObject @end
+          @interface NSData : NSObject @end
+          @interface NSURL : NSObject - (NSString*)path; @end
+          @interface NSUUID : NSObject
+          - (instancetype)initWithUUIDString:(NSString*)s;
+          @end
+          typedef struct { long majorVersion; long minorVersion; long patchVersion; } NSOperatingSystemVersion;
+          extern NSString *NSCocoaErrorDomain;
+          enum { NSFileNoSuchFileError = 4 };
+          @interface NSError(Ext) + (instancetype)errorWithDomain:(NSString*)d code:(long)c userInfo:(id)u; @end
+          EOF
+          cat > stubs/UIKit/UIKit.h <<'EOF'
+          #pragma once
+          #import <Foundation/Foundation.h>
+          EOF
+          # compile
+          clang -target arm64-apple-ios12.0 -I stubs -c fishhook.c -o fishhook.o
+          clang++ -target arm64-apple-ios12.0 -I stubs -std=c++17 -fobjc-arc -fobjc-runtime=ios-12.0 -c bypass.mm -o bypass.o
           llvm-ar rcs bypass.a bypass.o fishhook.o
           ls -la bypass.a
       - uses: actions/upload-artifact@v4
