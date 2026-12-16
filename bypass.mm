@@ -441,18 +441,18 @@ void bypass_init(void) {
     }
 
     struct rebinding rebinds[] = {
-        {(void*)"fopen",  (void*)my_fopen,  (void **)&orig_fopen},
-        {(void*)"stat",   (void*)my_stat,   (void **)&orig_stat},
-        {(void*)"lstat",  (void*)my_lstat,  (void **)&orig_lstat},
-        {(void*)"access", (void*)my_access, (void **)&orig_access},
-        {(void*)"open",   (void*)my_open,   (void **)&orig_open},
-        {(void*)"openat", (void*)my_openat, (void **)&orig_openat},
-        {(void*)"opendir",(void*)my_opendir,(void **)&orig_opendir},
-        {(void*)"readdir",(void*)my_readdir,(void **)&orig_readdir},
-        {(void*)"closedir",(void*)my_closedir,(void **)&orig_closedir},
-        {(void*)"dlsym",  (void*)my_dlsym,  (void **)&orig_dlsym},
-        {(void*)"dlopen", (void*)my_dlopen, (void **)&orig_dlopen},
-        {(void*)"fcntl",  (void*)my_fcntl,  (void **)&orig_fcntl},
+        {(const char*)"fopen",  (void*)my_fopen,  (void **)&orig_fopen},
+        {(const char*)"stat",   (void*)my_stat,   (void **)&orig_stat},
+        {(const char*)"lstat",  (void*)my_lstat,  (void **)&orig_lstat},
+        {(const char*)"access", (void*)my_access, (void **)&orig_access},
+        {(const char*)"open",   (void*)my_open,   (void **)&orig_open},
+        {(const char*)"openat", (void*)my_openat, (void **)&orig_openat},
+        {(const char*)"opendir",(void*)my_opendir,(void **)&orig_opendir},
+        {(const char*)"readdir",(void*)my_readdir,(void **)&orig_readdir},
+        {(const char*)"closedir",(void*)my_closedir,(void **)&orig_closedir},
+        {(const char*)"dlsym",  (void*)my_dlsym,  (void **)&orig_dlsym},
+        {(const char*)"dlopen", (void*)my_dlopen, (void **)&orig_dlopen},
+        {(const char*)"fcntl",  (void*)my_fcntl,  (void **)&orig_fcntl},
     };
     rebind_symbols(rebinds, sizeof(rebinds) / sizeof(rebinds[0]));
 }
@@ -461,6 +461,8 @@ __attribute__((constructor))
 static void __bypass_ctor(void) {
     bypass_init();
 }
+
+
 
 
 
