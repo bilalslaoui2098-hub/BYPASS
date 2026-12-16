@@ -8,26 +8,25 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq git make clang lld llvm ca-certificates curl unzip xz-utils
+          sudo apt-get install -y -qq git make clang lld llvm ca-certificates curl unzip
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
           git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
           mkdir -p $THEOS/sdks
-          # use theos/sdks repo directly
           git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          ls /tmp/sdks
-          # pick first iPhoneOS SDK
           SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | head -1)
-          echo "Using SDK: $SDK"
           cp -r "$SDK" $THEOS/sdks/
-          # ldid
           curl -fsSL https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
           chmod +x $THEOS/bin/ldid
           echo "THEOS=$THEOS" >> $GITHUB_ENV
       - name: Build tweak
         run: |
-          make clean package THEOS=$THEOS
+          make clean package THEOS=$THEOS \
+            TARGET=iphone:clang:latest:15.0 \
+            CC=clang CXX=clang++ \
+            LD=ld.lld \
+            PREFIX=/usr
       - uses: actions/upload-artifact@v4
         with:
           name: vesper-package
