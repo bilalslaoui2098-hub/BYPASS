@@ -8,14 +8,15 @@ jobs:
       - name: Install deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq git make clang lld llvm libtinfo5 ca-certificates curl
+          sudo apt-get install -y -qq git make clang lld llvm ca-certificates curl unzip
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
-          git clone --recursive https://github.com/theos/theos.git $THEOS
-          curl -L https://github.com/theos/sdks/releases/download/master/iPhoneOS16.5.sdk.tar.gz -o /tmp/sdk.tar.gz
-          mkdir -p $THEOS/sdks && tar -xzf /tmp/sdk.tar.gz -C $THEOS/sdks
-          curl -L https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
+          git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
+          mkdir -p $THEOS/sdks
+          curl -fsSL https://github.com/theos/sdks/releases/download/master/iPhoneOS16.5.sdk.tar.gz -o /tmp/sdk.tar.gz
+          tar -xzf /tmp/sdk.tar.gz -C $THEOS/sdks
+          curl -fsSL https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
           chmod +x $THEOS/bin/ldid
           echo "THEOS=$THEOS" >> $GITHUB_ENV
       - name: Build tweak
