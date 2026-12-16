@@ -88,11 +88,11 @@ uintptr_t getAbsoluteAddress(const char *fileName, uintptr_t address) {
 }
 
 uint64_t getRealOffset(uint64_t offset){
-    return getAbsoluteAddress(NULL, offset);
+    return getAbsoluteAddress("UnityFramework", offset);
 }
 
 uint64_t getRealOffsetNULL(uint64_t offset){
-    return getAbsoluteAddress(NULL, offset);
+    return getAbsoluteAddress("UnityFramework", offset);
 }
 
 //Well, at here I use vm_unity for the game that contains "UnityFramework.framework/UnityFramework" file, you can change it if needed, for example: LoL WildRift, FEProj is the correct binary for you.
