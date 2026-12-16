@@ -1,8 +1,7 @@
-﻿#import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
+﻿#include "Foundation/Foundation.h"
+#include "UIKit/UIKit.h"
 #import <objc/runtime.h>
 #import <mach/mach.h>
-#import <mach/mach_vm.h>
 #import <sys/mman.h>
 #import <dlfcn.h>
 #import <string.h>
@@ -15,8 +14,8 @@
 #import <fcntl.h>
 #import <unistd.h>
 #import <libkern/OSCacheControl.h>
-#import <Security/Security.h>
-#import <CommonCrypto/CommonCrypto.h>
+#include "Security/Security.h"
+#include <CommonCrypto/CommonCrypto.h>
 #include "bypass.h"
 #include "fishhook.h"
 
@@ -442,18 +441,18 @@ void bypass_init(void) {
     }
 
     struct rebinding rebinds[] = {
-        {"fopen",  my_fopen,  (void **)&orig_fopen},
-        {"stat",   my_stat,   (void **)&orig_stat},
-        {"lstat",  my_lstat,  (void **)&orig_lstat},
-        {"access", my_access, (void **)&orig_access},
-        {"open",   my_open,   (void **)&orig_open},
-        {"openat", my_openat, (void **)&orig_openat},
-        {"opendir",my_opendir,(void **)&orig_opendir},
-        {"readdir",my_readdir,(void **)&orig_readdir},
-        {"closedir",my_closedir,(void **)&orig_closedir},
-        {"dlsym",  my_dlsym,  (void **)&orig_dlsym},
-        {"dlopen", my_dlopen, (void **)&orig_dlopen},
-        {"fcntl",  my_fcntl,  (void **)&orig_fcntl},
+        {(void*)"fopen",  (void*)my_fopen,  (void **)&orig_fopen},
+        {(void*)"stat",   (void*)my_stat,   (void **)&orig_stat},
+        {(void*)"lstat",  (void*)my_lstat,  (void **)&orig_lstat},
+        {(void*)"access", (void*)my_access, (void **)&orig_access},
+        {(void*)"open",   (void*)my_open,   (void **)&orig_open},
+        {(void*)"openat", (void*)my_openat, (void **)&orig_openat},
+        {(void*)"opendir",(void*)my_opendir,(void **)&orig_opendir},
+        {(void*)"readdir",(void*)my_readdir,(void **)&orig_readdir},
+        {(void*)"closedir",(void*)my_closedir,(void **)&orig_closedir},
+        {(void*)"dlsym",  (void*)my_dlsym,  (void **)&orig_dlsym},
+        {(void*)"dlopen", (void*)my_dlopen, (void **)&orig_dlopen},
+        {(void*)"fcntl",  (void*)my_fcntl,  (void **)&orig_fcntl},
     };
     rebind_symbols(rebinds, sizeof(rebinds) / sizeof(rebinds[0]));
 }
@@ -462,4 +461,12 @@ __attribute__((constructor))
 static void __bypass_ctor(void) {
     bypass_init();
 }
+
+
+
+
+
+
+
+
 
