@@ -1,4 +1,4 @@
-#include "Hook/hook.h"
+﻿#include "Hook/hook.h"
 #include "Hook/mach_excServer.h"
 #include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
@@ -63,7 +63,7 @@ kern_return_t catch_mach_exception_raise_state(
             *new_stateCnt = old_stateCnt;
           
             // set our method to call after breakpoint trigger
-            arm_thread_state64_set_pc_fptr(*function, hooks[i].function);
+            arm_thread_state64_set_pc_fptr(*function, (void*)hooks[i].function);
             return KERN_SUCCESS;
         }
     }
