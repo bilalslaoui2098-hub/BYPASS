@@ -1,68 +1,27 @@
-name: Build Tweak
-
-on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
+﻿name: Build Tweak
+on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
-
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq git make clang lld llvm libtinfo5 ca-certificates curl
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
           git clone --recursive https://github.com/theos/theos.git $THEOS
+          curl -L https://github.com/theos/sdks/releases/download/master/iPhoneOS16.5.sdk.tar.gz -o /tmp/sdk.tar.gz
+          mkdir -p $THEOS/sdks && tar -xzf /tmp/sdk.tar.gz -C $THEOS/sdks
+          curl -L https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
+          chmod +x $THEOS/bin/ldid
           echo "THEOS=$THEOS" >> $GITHUB_ENV
-          echo "$THEOS/bin" >> $GITHUB_PATH
-          $THEOS/bin/dm.pl || true
-
-      - name: Install ldid
+      - name: Build tweak
         run: |
-          brew install ldid || true
-          echo "Using ldid: $(which ldid)"
-
-      - name: Install ccache
-        run: brew install ccache
-
-      - name: Cache Theos SDK
-        uses: actions/cache@v4
+          make clean package THEOS=$THEOS
+      - uses: actions/upload-artifact@v4
         with:
-          path: ${{ env.THEOS }}/sdks
-          key: theos-sdks-${{ runner.os }}-v1
-
-      - name: Cache ccache
-        uses: actions/cache@v4
-        with:
-          path: ~/.ccache
-          key: ccache-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            ccache-${{ runner.os }}-
-
-      - name: Build
-        run: |
-          make clean || true
-          make package FINALPACKAGE=1 DEBUG=0
-        env:
-          THEOS: ${{ env.THEOS }}
-
-      - name: Upload .deb
-        uses: actions/upload-artifact@v4
-        with:
-          name: vesper-deb
+          name: vesper-package
           path: packages/*.deb
-          if-no-files-found: error
-          retention-days: 30
-          
