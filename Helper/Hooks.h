@@ -295,48 +295,44 @@ game_sdk_t *game_sdk = new game_sdk_t();
 
 void game_sdk_t::init()
 {
-    this->get_IsCatapultFalling = (bool (*)(void *))getRealOffset(oxo("0x0"));
-    this->OnStopCatapultFalling = (void (*)(void *))getRealOffset(oxo("0x105BE9E98"));
-    this->get_AttackableCenterWS = (Vector3(*)(void*))getRealOffset(oxo("0x0"));
-    this->PlayerWeaponOnHand = (void*(*)(void*))getRealOffset(oxo("0x1051414FC"));
-    this->CameraPosition = (Vector3(*)(void*))getRealOffset(oxo("0x108DA9F3C"));
-    this->PlayerTakeDamage = (void*(*)(void*,void*,void*,void*,uint))getRealOffset(oxo("0x105776F64"));
-    this->PlayerNetworkStartWholeBodyFiring = (void(*)(void*,void*))getRealOffset(oxo("0x1057785D8"));
-    this->PlayerNetworkStopFire = (void(*)(void*,void*))getRealOffset(oxo("0x105778CC8"));
-    this->GameFacadeCurrentLocalPlayer = (void*(*)())getRealOffset(oxo("0x105DB83E4"));
-    this->PlayerHeadPosition = (Vector3(*)(void*))getRealOffset(oxo("0x1054C43D4"));
-    this->spofNick = (void(*)(void*, monoString*))getRealOffset(oxo("0x105B15AF4"));
-    this->GetHp = (int (*)(void *))getRealOffset(oxo("0x1054A4CA4")); // public int get_CurHP() { }
-    this->Component_GetTransform = (void *(*)(void *))getRealOffset(oxo("0x109289418"));
-    this->get_position = (Vector3(*)(void *))getRealOffset(oxo("0x10929B730"));
-    this->Curent_Match = (void *(*)())getRealOffset(oxo("0x105997610"));   // public static NFJPHMKKEBF CurrentMatch() { }
-    this->GetLocalPlayer = (void *(*)(void *))getRealOffset(oxo("0x105997AA4"));  // private static Player GetLocalPlayer() { }
-    this->GetHeadPositions = (void *(*)(void *))getRealOffset(oxo("0x1054C43D4"));  // public virtual Transform GetHeadTF() { }
-    this->get_position = (Vector3(*)(void *))getRealOffset(oxo("0x10929B730"));  // public Vector3 get_position() { }
-    this->Component_GetTransform = (void *(*)(void *))getRealOffset(oxo("0x109289418"));   //public Transform get_transform() { }
-    this->get_camera = (void *(*)())getRealOffset(oxo("0x10922F64C"));   //public static Camera get_main() { }
-    this->WorldToScreenPoint = (Vector3(*)(void *, Vector3))getRealOffset(oxo("0x10922EFCC"));    //public Vector3 WorldToViewportPoint(Vector3 position) { }
-    this->get_isVisible = (bool (*)(void *))getRealOffset(oxo("0x10543737C"));    //public override bool IsVisible() { }
-    this->get_isLocalTeam = (bool (*)(void *))getRealOffset(oxo("0x105450FE4"));   //public virtual bool IsLocalTeammate(bool isCheckSocial3pEffect = False) { }
-    this->get_IsDieing = (bool (*)(void *))getRealOffset(oxo("0x105418A3C"));    //public bool get_IsDieing() { }
-    this->get_MaxHP = (int (*)(void *))getRealOffset(oxo("0x1054A4DB4"));     //public int get_MaxHP() { }
-    this->GetForward = (Vector3(*)(void *))getRealOffset(oxo("0x10929C128"));  //public Vector3 get_forward() { }
-    this->set_aim = (void (*)(void *, Quaternion))getRealOffset(oxo("0x105433004"));   //public void SetAimRotation(Quaternion JGOGIAFGCFC) { }
-    this->get_IsSighting = (bool (*)(void *))getRealOffset(oxo("0x1054AC1F4"));  //public bool get_IsSighting() { }
-    this->get_IsFiring = (bool (*)(void *))getRealOffset(oxo("0x10541B560"));   //public bool IsFiring() { }
-    this->name = (monoString * (*)(void *player)) getRealOffset(oxo("0x10542D3A4"));   //public string get_NickName() { }
-    // skeleton
-    this->_GetHeadPositions = (void *(*)(void *))getRealOffset(oxo("0x1054C43D4")); 
-    this->_newHipMods = (void *(*)(void *))getRealOffset(oxo("0x1054C4584"));
-    this->_GetLeftAnkleTF = (void *(*)(void *))getRealOffset(oxo("0x1054C49D4"));
-    this->_GetRightAnkleTF = (void *(*)(void *))getRealOffset(oxo("0x1054C4AE0"));
-    this->_GetLeftToeTF = (void *(*)(void *))getRealOffset(oxo("0x1054C4BEC"));
-    this->_GetRightToeTF = (void *(*)(void *))getRealOffset(oxo("0x1054C4CF8"));
-    this->_getLeftHandTF = (void *(*)(void *))getRealOffset(oxo("0x1054320D8"));
-    this->_getRightHandTF = (void *(*)(void *))getRealOffset(oxo("0x1054321DC"));
-    this->_getLeftForeArmTF = (void *(*)(void *))getRealOffset(oxo("0x1054322E0"));
-    this->_getRightForeArmTF = (void *(*)(void *))getRealOffset(oxo("0x1054323E4"));
-
+    this->get_IsCatapultFalling = nullptr;
+    this->OnStopCatapultFalling = (void (*)(void *))getRealOffset(oxo("0x05BE9E98"));
+    this->get_AttackableCenterWS = nullptr;
+    this->PlayerWeaponOnHand = nullptr;
+    this->CameraPosition = (Vector3(*)(void*))getRealOffset(oxo("0x08DA9F3C"));
+    this->PlayerTakeDamage = nullptr;
+    this->PlayerNetworkStartWholeBodyFiring = nullptr;
+    this->PlayerNetworkStopFire = nullptr;
+    this->GameFacadeCurrentLocalPlayer = (void*(*)())getRealOffset(oxo("0x05DB83E4"));
+    this->PlayerHeadPosition = (Vector3(*)(void*))getRealOffset(oxo("0x05BB5D34"));
+    this->spofNick = (void(*)(void*, monoString*))getRealOffset(oxo("0x05B15AF4"));
+    this->GetHp = (int (*)(void *))getRealOffset(oxo("0x05B93E38"));
+    this->Component_GetTransform = (void *(*)(void *))getRealOffset(oxo("0x08D9AA20"));
+    this->get_position = (Vector3(*)(void *))getRealOffset(oxo("0x08DA9F3C"));
+    this->Curent_Match = (void *(*)())getRealOffset(oxo("0x05DB7F50"));
+    this->GetLocalPlayer = (void *(*)(void *))getRealOffset(oxo("0x05DB83E4"));
+    this->GetHeadPositions = (void *(*)(void *))getRealOffset(oxo("0x05BB5D34"));
+    this->get_camera = (void *(*)())getRealOffset(oxo("0x08D444B8"));
+    this->WorldToScreenPoint = (Vector3(*)(void *, Vector3))getRealOffset(oxo("0x08D43E38"));
+    this->get_isVisible = (bool (*)(void *))getRealOffset(oxo("0x05B21214"));
+    this->get_isLocalTeam = (bool (*)(void *))getRealOffset(oxo("0x05B3D6FC"));
+    this->get_IsDieing = (bool (*)(void *))getRealOffset(oxo("0x05B03378"));
+    this->get_MaxHP = (int (*)(void *))getRealOffset(oxo("0x05AF5B4C"));
+    this->GetForward = (Vector3(*)(void *))getRealOffset(oxo("0x08DAA85C"));
+    this->set_aim = (void (*)(void *, Quaternion))getRealOffset(oxo("0x05B1C3E0"));
+    this->get_IsSighting = (bool (*)(void *))getRealOffset(oxo("0x05B0F4BC"));
+    this->get_IsFiring = (bool (*)(void *))getRealOffset(oxo("0x05B05490"));
+    this->name = (monoString * (*)(void *player)) getRealOffset(oxo("0x05B15AF4"));
+    this->_GetHeadPositions = (void *(*)(void *))getRealOffset(oxo("0x05BB5D34"));
+    this->_newHipMods = (void *(*)(void *))getRealOffset(oxo("0x05BB5EE4"));
+    this->_GetLeftAnkleTF = (void *(*)(void *))getRealOffset(oxo("0x05BB632C"));
+    this->_GetRightAnkleTF = (void *(*)(void *))getRealOffset(oxo("0x05BB6438"));
+    this->_GetLeftToeTF = (void *(*)(void *))getRealOffset(oxo("0x05BB6544"));
+    this->_GetRightToeTF = (void *(*)(void *))getRealOffset(oxo("0x05BB665C"));
+    this->_getLeftHandTF = (void *(*)(void *))getRealOffset(oxo("0x05B1B378"));
+    this->_getRightHandTF = (void *(*)(void *))getRealOffset(oxo("0x05B1B47C"));
+    this->_getLeftForeArmTF = (void *(*)(void *))getRealOffset(oxo("0x05B1B580"));
+    this->_getRightForeArmTF = (void *(*)(void *))getRealOffset(oxo("0x05B1B684"));
 }
 
 
