@@ -24,8 +24,9 @@ jobs:
         run: |
           make clean package THEOS=$THEOS \
             TARGET=iphone:clang:latest:15.0 \
-            CC=clang CXX=clang++ \
-            LD=ld.lld \
+            CC=/usr/bin/clang \
+            CXX=/usr/bin/clang++ \
+            LD=/usr/bin/ld.lld \
             PREFIX=/usr
       - uses: actions/upload-artifact@v4
         with:
