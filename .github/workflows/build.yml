@@ -15,9 +15,7 @@ jobs:
           git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
           mkdir -p $THEOS/sdks
           git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          # pick the newest iPhoneOS SDK (16.5 preferred)
           SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | sort -V | tail -1)
-          echo "Using SDK: $SDK"
           cp -r "$SDK" $THEOS/sdks/
           curl -fsSL https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
           chmod +x $THEOS/bin/ldid
@@ -25,6 +23,7 @@ jobs:
           ln -sf /usr/bin/clang   $THEOS/toolchain/linux/iphone/bin/clang
           ln -sf /usr/bin/clang++ $THEOS/toolchain/linux/iphone/bin/clang++
           ln -sf /usr/bin/ld.lld  $THEOS/toolchain/linux/iphone/bin/ld
+          ln -sf /usr/bin/ld.lld  $THEOS/toolchain/linux/iphone/bin/ld.lld
           ln -sf /usr/bin/llvm-ar $THEOS/toolchain/linux/iphone/bin/ar
           ln -sf /usr/bin/llvm-ranlib $THEOS/toolchain/linux/iphone/bin/ranlib
           ln -sf /usr/bin/llvm-strip $THEOS/toolchain/linux/iphone/bin/strip
@@ -32,7 +31,7 @@ jobs:
           echo "THEOS=$THEOS" >> $GITHUB_ENV
       - name: Build tweak
         run: |
-          make clean package THEOS=$THEOS
+          make clean package THEOS=$THEOS LDFLAGS="-fuse-ld=lld"
       - uses: actions/upload-artifact@v4
         with:
           name: vesper-package
