@@ -34,7 +34,7 @@ $(TWEAK_NAME)_FILES = ImGuiDrawView.mm satooBY.mm \
 
 $(TWEAK_NAME)_FRAMEWORKS += UIKit Foundation SystemConfiguration SafariServices AudioToolbox Accelerate
 
-$(TWEAK_NAME)_LDFLAGS += bypass.a -framework Security -framework Foundation -framework UIKit SatooScan/SATOO
+$(TWEAK_NAME)_LDFLAGS += -framework Security -framework Foundation -framework UIKit SatooScan/SATOO
 
 # PAC support for arm64e only (per-arch flags)
 
