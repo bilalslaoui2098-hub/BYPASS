@@ -24,7 +24,7 @@ $(TWEAK_NAME)_CFLAGS = -fobjc-arc -Wall -Wno-deprecated-declarations -Wno-unused
 
 $(TWEAK_NAME)_FRAMEWORKS = UIKit Foundation Security QuartzCore CoreGraphics CoreText AVFoundation Accelerate GLKit SystemConfiguration GameController AdSupport
 
-$(TWEAK_NAME)_FILES = satooBY.mm \
+$(TWEAK_NAME)_FILES = ImGuiDrawView.mm satooBY.mm \
 	$(wildcard Esp/*.mm) $(wildcard Esp/*.m) \
 	$(wildcard IMGUI/*.cpp) $(wildcard IMGUI/*.mm) \
 	$(wildcard FF.mm) \
