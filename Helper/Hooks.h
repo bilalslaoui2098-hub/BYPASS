@@ -295,9 +295,9 @@ game_sdk_t *game_sdk = new game_sdk_t();
 
 void game_sdk_t::init()
 {
-    this->get_IsCatapultFalling = (bool (*)(void *))getRealOffset(oxo("0x105B03378"));
+    this->get_IsCatapultFalling = (bool (*)(void *))getRealOffset(oxo("0x0"));
     this->OnStopCatapultFalling = (void (*)(void *))getRealOffset(oxo("0x105BE9E98"));
-    this->get_AttackableCenterWS = (Vector3(*)(void*))getRealOffset(oxo("0x105B21214"));
+    this->get_AttackableCenterWS = (Vector3(*)(void*))getRealOffset(oxo("0x0"));
     this->PlayerWeaponOnHand = (void*(*)(void*))getRealOffset(oxo("0x1051414FC"));
     this->CameraPosition = (Vector3(*)(void*))getRealOffset(oxo("0x108DA9F3C"));
     this->PlayerTakeDamage = (void*(*)(void*,void*,void*,void*,uint))getRealOffset(oxo("0x105776F64"));
