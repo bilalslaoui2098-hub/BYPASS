@@ -1,7 +1,7 @@
 ﻿export THEOS ?= $(HOME)/theos
 export CC = ccache gcc
 export CXX = ccache g++
-ARCHS = arm64 arm64e
+ARCHS = arm64
 
 DEBUG = 0
 FINALPACKAGE = 1
@@ -37,6 +37,5 @@ $(TWEAK_NAME)_FRAMEWORKS += UIKit Foundation SystemConfiguration SafariServices 
 $(TWEAK_NAME)_LDFLAGS += bypass.a -framework Security -framework Foundation -framework UIKit SatooScan/SATOO
 
 # PAC support for arm64e only (per-arch flags)
-$(TWEAK_NAME)_arm64e_CCFLAGS += -mbranch-protection=standard -msign-return-address=all -mpacbti
 
 include $(THEOS)/makefiles/tweak.mk
