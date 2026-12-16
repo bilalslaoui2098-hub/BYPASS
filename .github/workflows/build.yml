@@ -2,12 +2,15 @@
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        os: [macos-14, macos-15, macos-13]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build
         run: bash build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: bypass
+          name: bypass-${{ matrix.os }}
           path: bypass.a
