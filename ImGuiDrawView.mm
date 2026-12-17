@@ -404,9 +404,9 @@ static float networkColor[3] = {0.2f, 0.6f, 1.0f};
     self.view = [[MTKView alloc] initWithFrame:CGRectMake(0, 0, w, h)];
 
     void* address[] = {
-        (void*)getRealOffset(ENCRYPTOFFSET("0x105DB7F50")),
-        (void*)getRealOffset(ENCRYPTOFFSET("0x105DB83E4")),
-        (void*)getRealOffset(0x105B15AF4)
+        (void*)getRealOffset(ENCRYPTOFFSET("0x1054D3060")),
+        (void*)getRealOffset(ENCRYPTOFFSET("0x1054DC184")),
+        (void*)getRealOffset(0x105B8C564)
     };
     void* function[] = {
         (void*)Guest,
