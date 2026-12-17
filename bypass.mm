@@ -1,7 +1,7 @@
 #define CS_OPS_STATUS 0
 #define CS_DEBUGGED 0x10000000
-extern int proc_pidpath(int, void*, uint32_t);
-extern int csops(pid_t, unsigned int, void*, size_t);
+
+
 #ifndef PT_DENY_ATTACH
 #define PT_DENY_ATTACH 31
 #endif
