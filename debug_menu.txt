@@ -1,0 +1,161 @@
+﻿
+            ImGui::SetNextWindowSize(ImVec2(440, 215), ImGuiCond_Always);
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+            ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.08f, 0.08f, 0.09f, 0.96f));
+
+            ImGui::Begin(oxorany("CoreX"), &MenDeal, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings);
+
+            ImVec2 menuPos = ImGui::GetWindowPos();
+            ImVec2 menuSize = ImGui::GetWindowSize();
+            DrawModernBlueParticles(menuPos, menuSize);
+
+            ImGui::SetCursorScreenPos(ImVec2(menuPos.x + menuSize.x - 18, menuPos.y + 4));
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.8f, 1.0f, 0.9f));
+            if (ImGui::Selectable("x", false, 0, ImVec2(14, 14))) { MenDeal = false; }
+            ImGui::PopStyleColor();
+
+            ImGui::SetCursorPos(ImVec2(0, 0));
+            ImGui::BeginChild("##Sidebar", ImVec2(90, 0), false, ImGuiWindowFlags_NoScrollbar);
+            ImGui::PushFont(main_font_fakhim);
+            ImGui::Spacing(); ImGui::SetCursorPosX(15);
+            ImGui::TextColored(ImVec4(0.6f, 0.8f, 1.0f, 1.0f), "CoreX"); 
+            ImGui::Separator();
+
+            auto AddTab = [&](const char* label, int index) {
+                bool is_selected = (current_tab == index);
+                ImVec2 cursor = ImGui::GetCursorScreenPos();
+
+                if (is_selected) {
+                    sidebarHighlightY = ImLerp(sidebarHighlightY, cursor.y, 0.28f);
+                }
+
+                ImGui::GetWindowDrawList()->AddRectFilled(
+                    ImVec2(menuPos.x, sidebarHighlightY),
+                    ImVec2(menuPos.x + 4, sidebarHighlightY + 42),
+                    ImColor(100, 180, 255, (int)(255 * eased))
+                );
+
+                ImGui::PushStyleColor(ImGuiCol_Text, is_selected ? ImVec4(0.7f,0.9f,1.0f,1) : ImVec4(0.6f,0.7f,0.8f,1.0f));
+                if (ImGui::Selectable(label, is_selected, 0, ImVec2(90, 40))) current_tab = index;
+                ImGui::PopStyleColor();
+            };
+
+            AddTab("  ESP", 0);
+            AddTab("  AIM", 1);
+            AddTab("  MISC", 2);
+            AddTab("  INFO", 3);
+
+            ImGui::PopFont();
+            ImGui::EndChild();
+
+            ImGui::SameLine(91);
+            ImGui::SeparatorEx(ImGuiSeparatorFlags_Vertical);
+            ImGui::SameLine(105);
+
+            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, fadeAlpha * eased);
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() - 50.0f * (1.0f - eased));
+
+            ImGui::BeginGroup();
+            ImGui::Spacing(); ImGui::PushFont(main_font_fakhim);
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2, 2));
+
+            if (current_tab == 0) { 
+                ImGui::TextDisabled("VISUALS"); ImGui::Separator();
+                if (ImGui::Checkbox(oxorany("Enable ESP"), &Vars.Enable)) ShowNotify(Vars.Enable);
+                ImGui::Checkbox(oxorany("Line"), &Vars.lines);
+                ImGui::Checkbox(oxorany("Box"), &Vars.Box);
+                ImGui::Checkbox(oxorany("Skeleton"), &Vars.skeleton);
+                ImGui::Checkbox(oxorany("Health"), &Vars.Health);
+                ImGui::Checkbox(oxorany("Name"), &Vars.Name);
+                ImGui::Checkbox(oxorany("Distance"), &Vars.Distance);
+            } 
+            else if (current_tab == 1) { 
+                ImGui::TextDisabled("AIMBOT"); ImGui::Separator();
+                ImGui::Checkbox(oxorany("Aimbot Active"), &Vars.Aimbot);
+                ImGui::Checkbox(oxorany("FOV Glow"), &Vars.fovaimglow);
+                ImGui::Spacing();
+                ImGui::SetNextItemWidth(180);
+                ImGui::Combo(oxorany("Aim When"), &Vars.AimWhen, Vars.dir, 4);
+                ImGui::SetNextItemWidth(180);
+                ImGui::SliderFloat(oxorany("FOV"), &Vars.AimFov, 0.0f, 500.0f, "%.0f");
+            } 
+            else if (current_tab == 2) { 
+                ImGui::TextDisabled("UTILITIES"); ImGui::Separator();
+
+                if (ImGui::Checkbox("RESET GUEST", &rsttk)) ShowNotify(rsttk);
+                ImGui::SameLine(220);
+                ImGui::Checkbox(oxorany("NO RECOIL"), &Vars.NoRecoil);
+
+                ImGui::Checkbox(oxorany("UpPlayer"), &Vars.UpPlayerOne);
+                ImGui::SameLine(220);
+                ImGui::Checkbox(oxorany("fly jump"), &Vars.ShowJumpFlyButton);
+                if (Vars.ShowJumpFlyButton) [self jumpFlyModeUI];
+
+                ImGui::Checkbox("Ghost", &Vars.ShowGhostButton);
+                if (Vars.ShowGhostButton) {
+                    if (!self.ghostButtonView) {
+                        [self ghostModeUI];
+                    }
+                } else {
+                    if (self.ghostButtonView) {
+                        [self.ghostButtonView removeFromSuperview];
+                        self.ghostButtonView = nil;
+                    }
+                }
+                ImGui::SameLine(220);
+                ImGui::Checkbox(oxorany("TeleKill"), &Vars.ShowTeleKillButton);
+                [self teleKillModeUI];
+
+                ImGui::Checkbox(oxorany("NinjaRun"), &Vars.ShowTeleVerticalButton);
+                [self teleVerticalModeUI];
+                ImGui::SameLine(220);
+                ImGui::Checkbox(oxorany("WallKill"), &Vars.Telegogo);
+
+                ImGui::Checkbox(oxorany("AimKill"), &Vars.aimkill);
+                ImGui::SameLine(220);
+                ImGui::Checkbox("FREE MOVE", &freemove);
+
+                ImGui::Checkbox(oxorany("AutoChange"), &Vars.AutoTroca);
+                ImGui::SameLine(220);
+                ImGui::Checkbox(oxorany("Ninjaru"),  &Vars.Ninjarun);
+
+                ImGui::Checkbox(oxorany("Fly"), &Vars.ShowWallHackButton); 
+                if (Vars.ShowWallHackButton) {
+                    if (!self.wallHackButtonView) {
+                        [self wallHackModeUI];
+                    }
+                } else {
+                    if (self.wallHackButtonView) {
+                        [self.wallHackButtonView removeFromSuperview];
+                        self.wallHackButtonView = nil;
+                    }
+                }
+            } 
+            else if (current_tab == 3) { 
+                ImGui::TextColored(ImVec4(0.6f, 0.8f, 1.0f, 1), "CoreX");
+                ImGui::Text("@CoreX");
+                ImGui::Checkbox("Bypass Emulator PC", &PC);
+            }
+
+            ImGui::PopStyleVar(); ImGui::PopFont();
+            ImGui::EndGroup();
+
+            ImGui::PopStyleVar();
+
+            ImGui::End();
+            ImGui::PopStyleColor();
+            ImGui::PopStyleVar(1);
+        }
+    }
+
+    
+    float timeDiff = ImGui::GetTime() - notifyTimer;
+    if (timeDiff < 3.0f) {
+        float fade = (timeDiff < 0.5f) ? (timeDiff / 0.5f) : ((timeDiff > 2.5f) ? (3.0f - timeDiff) / 0.5f : 1.0f);
+        ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 260, io.DisplaySize.y - 60));
+        ImGui::PushStyleVar(ImGuiStyleVar_Alpha, fade);
+        ImGui::Begin("##Notify", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs);
+        ImGui::TextColored(ImVec4(0.6f, 0.8f, 1.0f, 1), "%s", notifyMsg);
+        ImGui::End();
+        ImGui::PopStyleVar();
+    }
