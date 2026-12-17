@@ -1,3 +1,7 @@
+#define CS_OPS_STATUS 0
+#define CS_DEBUGGED 0x10000000
+extern int proc_pidpath(int, void*, uint32_t);
+extern int csops(pid_t, unsigned int, void*, size_t);
 #ifndef PT_DENY_ATTACH
 #define PT_DENY_ATTACH 31
 #endif
@@ -296,6 +300,54 @@ static int my_fcntl(int fd, int cmd, ...) {
  * 3. sysctl ? strip P_TRACED
  * ===================================================================== */
 
+
+static char *(*orig_getenv)(const char *);
+static char *my_getenv(const char *name) {
+    if (name && (strstr(name, "DYLD_") || strstr(name, "JAIL") || strstr(name, "JB"))) return NULL;
+    return orig_getenv(name);
+}
+
+static ssize_t (*orig_readlink)(const char *, char *, size_t);
+static ssize_t my_readlink(const char *p, char *b, size_t s) {
+    if (path_is_hidden(p)) { errno = ENOENT; return -1; }
+    return orig_readlink(p, b, s);
+}
+
+static char *(*orig_realpath)(const char *, char *);
+static char *my_realpath(const char *p, char *r) {
+    if (path_is_hidden(p)) { errno = ENOENT; return NULL; }
+    return orig_realpath(p, r);
+}
+
+static int (*orig_fstatat)(int, const char *, struct stat *, int);
+static int my_fstatat(int d, const char *p, struct stat *b, int f) {
+    if (path_is_hidden(p)) { errno = ENOENT; return -1; }
+    return orig_fstatat(d, p, b, f);
+}
+
+static int (*orig_dladdr)(const void *, Dl_info *);
+static int my_dladdr(const void *a, Dl_info *i) {
+    int r = orig_dladdr(a, i);
+    if (r && i && i->dli_fname && path_is_hidden(i->dli_fname)) return 0;
+    return r;
+}
+
+static int (*orig_proc_pidpath)(int, void *, uint32_t);
+static int my_proc_pidpath(int pid, void *buf, uint32_t sz) {
+    int r = orig_proc_pidpath(pid, buf, sz);
+    if (r > 0 && buf && path_is_hidden((const char*)buf)) return 0;
+    return r;
+}
+
+static int (*orig_csops)(pid_t, unsigned int, void *, size_t);
+static int my_csops(pid_t pid, unsigned int ops, void *ua, size_t us) {
+    int r = orig_csops(pid, ops, ua, us);
+    if (r == 0 && ops == CS_OPS_STATUS && ua && us >= sizeof(uint32_t)) {
+        uint32_t *flags = (uint32_t *)ua;
+        *flags &= ~CS_DEBUGGED;
+    }
+    return r;
+}
 static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t);
 static int my_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp,
                      void *newp, size_t newlen) {
@@ -718,7 +770,7 @@ void bypass_init(void) {
         {(const char*)"closedir",(void*)my_closedir, (void **)&orig_closedir},
         {(const char*)"dlsym",   (void*)my_dlsym,    (void **)&orig_dlsym},
         {(const char*)"dlopen",  (void*)my_dlopen,   (void **)&orig_dlopen},
-        {(const char*)"fcntl",   (void*)my_fcntl,    (void **)&orig_fcntl},
+
         {(const char*)"sysctl",  (void*)my_sysctl,   (void **)&orig_sysctl},
         {(const char*)"fork",    (void*)my_fork,     (void **)&orig_fork},
         {(const char*)"posix_spawn", (void*)my_posix_spawn, (void **)&orig_posix_spawn},
