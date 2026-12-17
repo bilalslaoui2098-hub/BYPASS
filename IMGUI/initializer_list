@@ -1,0 +1,3 @@
+// Empty stub for iOS Clang compatibility
+// GCC-specific initializer_list not compatible with Apple Clang/iOS SDK
+#pragma once
