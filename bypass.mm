@@ -1,3 +1,6 @@
+#ifndef PT_DENY_ATTACH
+#define PT_DENY_ATTACH 31
+#endif
 #include "Foundation/Foundation.h"
 #include "UIKit/UIKit.h"
 #import <objc/runtime.h>
