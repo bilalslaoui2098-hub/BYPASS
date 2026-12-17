@@ -1,4 +1,4 @@
-﻿#import "vinhtran.hpp"
+#import "vinhtran.hpp"
 #import "loading.hxx"
 #include <fstream>
 #define FMT_HEADER_ONLY
@@ -20,65 +20,65 @@ struct COW_GamePlay_IHAAMHPPLMG_o {
 typedef void* DamageInfo2_o;
 monoList<float *> *LCLHHHKFCFP(void *Weapon,void *CAGCICACKCF,void *HFBDJJDICLN,bool LDGHPONPPNL,void* DamageInfo)
 {
-    return ((monoList<float *> * (*)(void*,void*,void*,bool,void*))getRealOffset(0x1003C2E44))(Weapon,CAGCICACKCF,HFBDJJDICLN,LDGHPONPPNL,DamageInfo);
+    return ((monoList<float *> * (*)(void*,void*,void*,bool,void*))getRealOffset(0x105F82A48))(Weapon,CAGCICACKCF,HFBDJJDICLN,LDGHPONPPNL,DamageInfo);
 }
 
 static int GetDamage(void *pthis)
 {
-    return ((int (*)(void *))getRealOffset(0x10039D4F8))(pthis);
+    return ((int (*)(void *))getRealOffset(0x105B93E38))(pthis);
 }
 
 static void StartFiring(void *Player, void *WeaponOnHand) {
-    void (*_StartFiring)(void *, void *) = (void (*)(void *, void *))getRealOffset(0x1054AB530);
+    void (*_StartFiring)(void *, void *) = (void (*)(void *, void *))getRealOffset(0x105F82A48);
     return _StartFiring(Player, WeaponOnHand);
 }
 
 static void StopFire1(void* Player,void* WeaponOnHand){
-    void(*_StopFire1)(void*,void*) = (void(*)(void*,void*))getRealOffset(0x1054ABA78);
+    void(*_StopFire1)(void*,void*) = (void(*)(void*,void*))getRealOffset(0x105F8313C);
 }
 
 static void *GetWeaponOnHand1(void *local) {
-    void *(*_GetWeaponOnHand1)(void *local) = (void *(*)(void *))getRealOffset(0x10542CBD4);
+    void *(*_GetWeaponOnHand1)(void *local) = (void *(*)(void *))getRealOffset(0x105F82A48);
     return _GetWeaponOnHand1(local);
 }
 
 static int GetWeapon(void* enemy) {
-    int (*GetWeapon)(void *player) = (int(*)(void *))getRealOffset(0x10302C5DC);
+    int (*GetWeapon)(void *player) = (int(*)(void *))getRealOffset(0x105B05490);
     return GetWeapon(enemy);
 }
 
 static void* get_HeadCollider(void *pthis)
 {
-    return ((void* (*)(void *))getRealOffset(0x1054310FC))(pthis);
+    return ((void* (*)(void *))getRealOffset(0x105B1A3A8))(pthis);
 }
 
 static void* get_gameObject(void *Pthis)
 {
-    return ((void* (*)(void *))getRealOffset(0x109289468))(Pthis);
+    return ((void* (*)(void *))getRealOffset(0x108D9AA20))(Pthis);
 }
 
 static void* GKHECDLGAJA(void *pthis, void* a1)
 {
-    return ((void* (*)(void *,void *))getRealOffset(0x10499485C))(pthis,a1);
+    return ((void* (*)(void *,void *))getRealOffset(0x105DB83E4))(pthis,a1);
 }
 
 static void StartWholeBodyFiring(void* player,void* WeaponOnHand){
-    void(*StartWholeBodyFiring)(void*,void*) = (void(*)(void*,void*))getRealOffset(ENCRYPTOFFSET("0x1054AB7D0"));
+    void(*StartWholeBodyFiring)(void*,void*) = (void(*)(void*,void*))getRealOffset(ENCRYPTOFFSET("0x105F82A48"));
     return StartWholeBodyFiring(player,WeaponOnHand);
 }
 
 static int32_t TakeDamage(void *_this, int32_t KOCMLPLOILD,COW_GamePlay_IHAAMHPPLMG_o HLJDHPGGODB, void* JIIJIFKKCCB, int32_t BOEIBGAABDL, Vector3 NJMFBKNHMBP, Vector3 DOBOBMFMKBJ, monoList<float *> *NBKBEBFNDBE, void* damagerWeaponDynamicInfo, uint32_t damagerVehicleID) {
-    return ((int32_t (*)(void*, int32_t, COW_GamePlay_IHAAMHPPLMG_o, void*, int32_t, Vector3, Vector3, monoList<float *> *, void*, uint32_t))getRealOffset(0x104AC7E08))(_this, KOCMLPLOILD, HLJDHPGGODB, JIIJIFKKCCB, BOEIBGAABDL, NJMFBKNHMBP, DOBOBMFMKBJ, NBKBEBFNDBE, damagerWeaponDynamicInfo, damagerVehicleID);
+    return ((int32_t (*)(void*, int32_t, COW_GamePlay_IHAAMHPPLMG_o, void*, int32_t, Vector3, Vector3, monoList<float *> *, void*, uint32_t))getRealOffset(0x105B92280))(_this, KOCMLPLOILD, HLJDHPGGODB, JIIJIFKKCCB, BOEIBGAABDL, NJMFBKNHMBP, DOBOBMFMKBJ, NBKBEBFNDBE, damagerWeaponDynamicInfo, damagerVehicleID);
 }
 
 COW_GamePlay_IHAAMHPPLMG_o GetplayerID(void *_this)
 {
-    return ((COW_GamePlay_IHAAMHPPLMG_o (*)(void *))getRealOffset(0x105400B90))(_this);
+    return ((COW_GamePlay_IHAAMHPPLMG_o (*)(void *))getRealOffset(0x105DB83E4))(_this);
 }
 
 
 static void SwapWeapon(void *player, int POFFNNMOOBM, bool GDKLMFLNNGM) {
-    void (*_SwapWeapon)(void *player, int POFFNNMOOBM, bool GDKLMFLNNGM) = (void (*)(void *, int, bool))getRealOffset(ENCRYPTOFFSET("0x1054AEECC"));
+    void (*_SwapWeapon)(void *player, int POFFNNMOOBM, bool GDKLMFLNNGM) = (void (*)(void *, int, bool))getRealOffset(ENCRYPTOFFSET("0x105B9E388"));
     _SwapWeapon(player, POFFNNMOOBM, GDKLMFLNNGM);
 }
 
@@ -131,7 +131,7 @@ inline bool CustomCheckbox(const char* label, bool* v, ImVec4* color = nullptr) 
     return result;
 }
 
-// Funções de desenho de caixas
+// Fun��es de desenho de caixas
 inline void DrawCornerBox(ImDrawList* draw_list, ImVec2 min, ImVec2 max, ImU32 color, float thickness) {
     draw_list->AddRect(min, max, color, 0.0f, 0, thickness);
 }
@@ -141,7 +141,7 @@ inline void DrawRoundBox(ImDrawList* draw_list, ImVec2 min, ImVec2 max, ImU32 co
 }
 
 static void Transform_INTERNAL_SetPosition(void *player, Vvector3 inn) {
-    void (*_Transform_INTERNAL_SetPosition)(void *transform, Vvector3 in) = (void (*)(void *, Vvector3))getRealOffset(ENCRYPTOFFSET("0x10929B7F8"));
+    void (*_Transform_INTERNAL_SetPosition)(void *transform, Vvector3 in) = (void (*)(void *, Vvector3))getRealOffset(ENCRYPTOFFSET("0x108DAA004"));
     _Transform_INTERNAL_SetPosition(player, inn);
 }
 
@@ -165,8 +165,8 @@ struct Vars_t
     int AimWhen = {};
     bool isAimFov = {};
     int AimHitbox = 0; // 0: Head, 1: Neck, 2: Body
-    const char* aimHitboxes[3] = {" Cabeça", " Pescoço", " Corpo"};
-    const char* dir[4] = { " Automático", " Disparo", " Escopo", " Disparo + Escopo" };
+    const char* aimHitboxes[3] = {" Cabe�a", " Pesco�o", " Corpo"};
+    const char* dir[4] = { " Autom�tico", " Disparo", " Escopo", " Disparo + Escopo" };
     bool lines = {};
     bool Box = {};
     bool Outline = {};
@@ -187,7 +187,7 @@ struct Vars_t
     int LineStyle = 0; // 0 = Cima, 1 = Baixo
     int NameStyle = 0; // 0 = Com Sombra, 1 = Sem Sombra
     int BoxStyle = 0;  // 0 = Normal, 1 = Cornered, 2 = Redondo
-    // 🔥 Novo: posição da vida
+    // ?? Novo: posi��o da vida
     int HealthPos = 0; // 0 = Esquerda, 1 = Direita
     const char* healthPosOptions[2] = { " Esquerda", " Direita" };
     bool AutoTroca = {};
@@ -404,7 +404,7 @@ static Vector3 PlayerHeadPosition(void* Player) {
 }
 
 static monoString* U3DStr(const char* str) {
-    monoString* (*String_CreateString)(void* _this, const char* str) = (monoString*(*)(void*, const char*))getRealOffset(0x106180620);
+    monoString* (*String_CreateString)(void* _this, const char* str) = (monoString*(*)(void*, const char*))getRealOffset(0x105B15AF4);
     return String_CreateString(NULL, str);
 }
 
@@ -447,17 +447,17 @@ public:
     }
 
     static void Transform_SetPosition(void *player, Vvector3 inn) {
-        void (*_Transform_SetPosition)(void *transform, Vvector3 in) = (void (*)(void *, Vvector3))getRealOffset(ENCRYPTOFFSET("0x10929B7F8"));
+        void (*_Transform_SetPosition)(void *transform, Vvector3 in) = (void (*)(void *, Vvector3))getRealOffset(ENCRYPTOFFSET("0x108DAA004"));
         _Transform_SetPosition(player, inn);
     }
 
     static void *Player_GetHeadCollider(void *player) {
-        void *(*_Player_GetHeadCollider)(void *players) = (void *(*)(void *))getRealOffset(oxo("0x1054310FC"));
+        void *(*_Player_GetHeadCollider)(void *players) = (void *(*)(void *))getRealOffset(oxo("0x105B1A3A8"));
         return _Player_GetHeadCollider(player);
     }
 
     static bool Physics_Raycast(Vector3 camLocation, Vector3 headLocation, unsigned int LayerID, void *collider) {
-        bool (*_Physics_Raycast)(Vector3 camLocation, Vector3 headLocation, unsigned int LayerID, void *collider) = (bool (*)(Vector3, Vector3, unsigned int, void *))getRealOffset(oxo("0x10605C004"));
+        bool (*_Physics_Raycast)(Vector3 camLocation, Vector3 headLocation, unsigned int LayerID, void *collider) = (bool (*)(Vector3, Vector3, unsigned int, void *))getRealOffset(oxo("0x10696008C"));
         return _Physics_Raycast(camLocation, headLocation, LayerID, collider);
     }
 
@@ -1399,11 +1399,11 @@ void get_players() {
     float centerX = ImGui::GetIO().DisplaySize.x / 2.0f;
     ImVec2 start;
     if (Vars.LineStyle == 0) {
-        // Cima (topo) - 15 px do topo para não colar na borda
+        // Cima (topo) - 15 px do topo para n�o colar na borda
         start = ImVec2(centerX, 15.0f);
     }
     else {
-        // Baixo (rodapé) - 15 px acima do bottom
+        // Baixo (rodap�) - 15 px acima do bottom
         start = ImVec2(centerX, ImGui::GetIO().DisplaySize.y - 15.0f);
     }
     ImVec2 end = ImVec2(rect.GetCenter().x, rect.Min.y);
@@ -1478,11 +1478,11 @@ if (Vars.Name)
 
     ImDrawList* draw = ImGui::GetForegroundDrawList();
 
-    // calcula retângulo de fundo
+    // calcula ret�ngulo de fundo
     ImVec2 bg_min = name_pos - ImVec2(2, 2);
     ImVec2 bg_max = name_pos + text_size + ImVec2(2, 2);
 
-    // só desenha retângulo quando for "Com Sombra"
+    // s� desenha ret�ngulo quando for "Com Sombra"
     if (Vars.NameStyle == COM_SOMBRA)
     {
         draw->AddRectFilled(bg_min, bg_max, ImColor(0, 0, 0, 150), 3.0f);
@@ -1699,19 +1699,19 @@ void aimbot()
 
 void draw_watermark()
 {
-    // استخدام النص مباشرة داخل oxorany لتجنب أخطاء التجميع
+    // ??????? ???? ?????? ???? oxorany ????? ????? ???????
     std::string claw = oxorany("Copyright : OSM DOX");
     
-    // تصغير حجم الخط (تم ضبطه على 14 ليكون أنعم)
+    // ????? ??? ???? (?? ???? ??? 14 ????? ????)
     float font_size = 14.0f;
     
-    // الموقع: أعلى الشاشة في المنتصف (مثل الصورة تماماً)
+    // ??????: ???? ?????? ?? ??????? (??? ?????? ??????)
     ImVec2 text_size = verdana_smol->CalcTextSizeA(font_size, FLT_MAX, 0, claw.c_str());
     ImVec2 text_pos((ImGui::GetIO().DisplaySize.x - text_size.x) / 2, 30);
 
-    // لون أحمر ثابت
+    // ??? ???? ????
     ImColor red = ImColor(255, 0, 0, 255);
 
-    // رسم النص فقط (بدون ظل وبدون خط سفلي)
+    // ??? ???? ??? (???? ?? ????? ?? ????)
     AddText(verdana_smol, font_size, false, false, text_pos, red, claw);
 }
