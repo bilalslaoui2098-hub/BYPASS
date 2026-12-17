@@ -1,8 +1,12 @@
-﻿#include "Foundation/Foundation.h"
+#include "Foundation/Foundation.h"
 #include "UIKit/UIKit.h"
 #import <objc/runtime.h>
 #import <mach/mach.h>
+#import <mach-o/dyld.h>
 #import <sys/mman.h>
+#import <sys/sysctl.h>
+#import <sys/stat.h>
+#import <sys/mount.h>
 #import <dlfcn.h>
 #import <string.h>
 #import <stdio.h>
@@ -10,18 +14,24 @@
 #import <dirent.h>
 #import <errno.h>
 #import <stdarg.h>
-#import <sys/stat.h>
 #import <fcntl.h>
 #import <unistd.h>
+#import <spawn.h>
 #import <libkern/OSCacheControl.h>
 #include "Security/Security.h"
 #include <CommonCrypto/CommonCrypto.h>
 #include "bypass.h"
 #include "fishhook.h"
+#include "sigscan.h"
+#include "offsets.h"
 
 bool IgnoreBots = false;
 bool IgnoreKnocked = false;
 bool OnlyVisibleEnemies = false;
+
+/* =====================================================================
+ * 1. Hidden paths / symbols
+ * ===================================================================== */
 
 static const char *kHiddenPaths[] = {
     "/Applications/Cydia.app",
@@ -37,16 +47,10 @@ static const char *kHiddenPaths[] = {
     "/Applications/SBSettings.app",
     "/Applications/WinterBoard.app",
     "/Library/MobileSubstrate",
-    "/Library/MobileSubstrate/MobileSubstrate.dylib",
-    "/Library/MobileSubstrate/DynamicLibraries",
     "/Library/Frameworks/CydiaSubstrate.framework",
-    "/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
     "/Library/Frameworks/Cephei.framework",
     "/Library/Frameworks/CepheiUI.framework",
     "/Library/Frameworks/CepheiPrefs.framework",
-    "/Library/Frameworks/substrate",
-    "/Library/Frameworks/Substrate",
-    "/Library/Frameworks/substitute",
     "/Library/Frameworks/ellekit",
     "/Library/Frameworks/libhooker",
     "/usr/lib/libsubstrate.dylib",
@@ -54,15 +58,15 @@ static const char *kHiddenPaths[] = {
     "/usr/lib/libellekit.dylib",
     "/usr/lib/libhooker.dylib",
     "/usr/lib/libjailbreak.dylib",
+    "/usr/lib/librocketbootstrap.dylib",
+    "/usr/lib/libapplist.dylib",
+    "/usr/lib/TweakInject",
     "/usr/lib/libfrida",
     "/usr/lib/frida",
     "/usr/lib/frida/frida-agent.dylib",
     "/usr/lib/libcycript",
     "/usr/lib/libcycript.dylib",
     "/usr/lib/libcolorpicker.dylib",
-    "/usr/lib/librocketbootstrap.dylib",
-    "/usr/lib/libapplist.dylib",
-    "/usr/lib/TweakInject",
     "/usr/libexec/cydia",
     "/usr/libexec/ssh-keysign",
     "/usr/libexec/sftp-server",
@@ -73,14 +77,17 @@ static const char *kHiddenPaths[] = {
     "/usr/bin/frida",
     "/usr/bin/cycript",
     "/usr/local/bin/cycript",
+    "/tmp/frida-server",
+    "/tmp/cydia.log",
+    "/Library/LaunchDaemons/re.frida.server.plist",
+    "/Library/LaunchDaemons/com.openssh.sshd.plist",
+    "/Library/LaunchDaemons/com.saurik.Cydia.Startup.plist",
     "/private/var/lib/apt",
-    "/private/var/lib/apt/",
     "/private/var/lib/cydia",
     "/private/var/stash",
     "/private/var/tmp/cydia.log",
     "/private/var/mobile/Library/SBSettings/Themes",
     "/var/jailbreak",
-    "/var/jb",
     "/var/binpack",
     "/var/lib/apt",
     "/var/lib/cydia",
@@ -92,32 +99,84 @@ static const char *kHiddenPaths[] = {
     "/etc/ssh/sshd_config",
     "/bin/bash",
     "/bin/sh",
-    "/tmp/frida-server",
-    "/tmp/cydia.log",
-    "/Library/LaunchDaemons/re.frida.server.plist",
-    "/Library/LaunchDaemons/com.openssh.sshd.plist",
-    "/Library/LaunchDaemons/com.saurik.Cydia.Startup.plist",
+    "/var/jb",
+    "/var/jb/usr",
+    "/var/jb/bin",
+    "/var/jb/Library",
+    "/var/jb/Applications",
+    "/var/jb/usr/lib",
+    "/var/jb/usr/bin",
+    "/var/jb/usr/sbin",
+    "/var/jb/var",
+    "/var/jb/basebin",
+    "/var/jb/.procursus",
+    "/var/jb/.installed_odyssey",
+    "/var/jb/.installed_taurine",
+    "/var/jb/.installed_xina",
+    "/var/jb/.installed_dopamine",
+    "/var/jb/.installed_serotonin",
+    "/.procursus",
+    "/.bootstrapped",
+    "/.bootstrapped_electra",
+    "/.installed_unc0ver",
+    "/.installed_taurine",
+    "/.installed_odyssey",
+    "/.installed_checkra1n",
+    "/.installed_palera1n",
+    "/.installed_xina",
+    "/.installed_dopamine",
+    "/.installed_serotonin",
+    "/.jbroot",
+    "/var/containers/Bundle/Application/.jbroot",
+    "/var/containers/Bundle/Application/.jbroot-",
+    "/jbroot",
+    "/.cydia_no_stash",
+    "/.tap_installed",
+    "/var/mobile/Library/Preferences/com.opa334.trollstore",
+    "/var/mobile/Library/Preferences/com.opa334.Dopamine.plist",
+    "/var/mobile/Library/Preferences/com.opa334.TrollStore.plist",
+    "/var/mobile/Library/Preferences/org.coolstar.sileo.plist",
+    "/var/mobile/Library/Preferences/com.sileo.plist",
+    "/var/containers/Bundle/tweaksupport",
+    "/var/containers/Bundle/Application/tweaksupport",
+    "/private/preboot/jb",
+    "/private/preboot/odyssey",
+    "/private/preboot/checkra1n",
+    "/private/preboot/taurine",
+    "/private/preboot/dopamine",
+    "/private/preboot/unc0ver",
+    "/private/preboot/palera1n",
+    "/private/preboot/xina",
+    "/var/tmp/.jailbroken",
+    "/var/tmp/.installed_palera1n",
+    "/var/tmp/.installed_checkra1n",
+    "/var/tmp/.installed_trollstore",
+    "/usr/libexec/sshd-keygen-wrapper",
+    "/usr/share/jailbreak",
+    "/etc/dpkg",
+    "/etc/apt/sources.list.d",
+    "/etc/profile.d",
+    "/etc/profile.d/sileo.sh",
+    "/etc/zshrc",
+    "/etc/bashrc",
+    "/private/etc/apt",
+    "/private/etc/ssh",
+    "/private/etc/profile.d",
     NULL
 };
 
 static const char *kHiddenSymbols[] = {
-    "frida",
-    "frida_agent_main",
-    "MSHookFunction",
-    "MSHookMessageEx",
-    "MSFindSymbol",
-    "MSGetImageByName",
-    "CydiaSubstrate",
-    "MobileSubstrate",
-    "substrate",
-    "substitute",
-    "ellekit",
-    "libhooker",
-    "cephei",
-    "Activator",
-    "rocketbootstrap",
-    "libcolorpicker",
-    "TweakInject",
+    "frida", "frida_agent_main", "frida_gadget",
+    "MSHookFunction", "MSHookMessageEx", "MSFindSymbol",
+    "MSGetImageByName", "MSSetHook",
+    "CydiaSubstrate", "MobileSubstrate", "substrate",
+    "substitute", "ellekit", "libhooker",
+    "cephei", "Activator", "rocketbootstrap",
+    "libcolorpicker", "TweakInject",
+    "jbroot", "libkrw", "libkfd", "libdimentio",
+    "libsandy", "Sandbox_extension_consume",
+    "libjailbreak", "jailbreak",
+    "gum_", "gadget",
     NULL
 };
 
@@ -135,9 +194,13 @@ static bool sym_is_hidden(const char *s) {
     return false;
 }
 
+/* =====================================================================
+ * 2. fishhook layer
+ * ===================================================================== */
+
 static FILE *(*orig_fopen)(const char *, const char *);
 static FILE *my_fopen(const char *p, const char *m) {
-    if (path_is_hidden(p)) return NULL;
+    if (path_is_hidden(p)) { errno = ENOENT; return NULL; }
     return orig_fopen(p, m);
 }
 
@@ -159,6 +222,12 @@ static int my_access(const char *p, int m) {
     return orig_access(p, m);
 }
 
+static int (*orig_statfs)(const char *, struct statfs *);
+static int my_statfs(const char *p, struct statfs *b) {
+    if (path_is_hidden(p)) { errno = ENOENT; return -1; }
+    return orig_statfs(p, b);
+}
+
 static DIR *(*orig_opendir)(const char *);
 static DIR *my_opendir(const char *p) {
     if (path_is_hidden(p)) { errno = ENOENT; return NULL; }
@@ -168,9 +237,8 @@ static DIR *my_opendir(const char *p) {
 static struct dirent *(*orig_readdir)(DIR *);
 static struct dirent *my_readdir(DIR *d) {
     struct dirent *e;
-    while ((e = orig_readdir(d)) != NULL) {
+    while ((e = orig_readdir(d)) != NULL)
         if (!path_is_hidden(e->d_name)) return e;
-    }
     return NULL;
 }
 
@@ -220,6 +288,87 @@ static int my_fcntl(int fd, int cmd, ...) {
     va_end(ap);
     return orig_fcntl(fd, cmd, arg);
 }
+
+/* =====================================================================
+ * 3. sysctl ? strip P_TRACED
+ * ===================================================================== */
+
+static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t);
+static int my_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp,
+                     void *newp, size_t newlen) {
+    if (name && namelen >= 2) {
+        if (name[0] == CTL_KERN && name[1] == KERN_PROC) {
+            int r = orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen);
+            if (r == 0 && oldp && oldlenp && *oldlenp >= sizeof(struct kinfo_proc)) {
+                struct kinfo_proc *kp = (struct kinfo_proc *)oldp;
+                kp->kp_proc.p_flag &= ~P_TRACED;
+            }
+            return r;
+        }
+    }
+    return orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen);
+}
+
+/* =====================================================================
+ * 4. fork / posix_spawn / ptrace
+ * ===================================================================== */
+
+static int (*orig_fork)(void);
+static int my_fork(void) {
+    errno = ENOSYS;
+    return -1;
+}
+
+static int (*orig_posix_spawn)(pid_t *, const char *,
+                               const posix_spawn_file_actions_t *,
+                               const posix_spawnattr_t *,
+                               char *const[], char *const[]);
+static int my_posix_spawn(pid_t *pid, const char *path,
+                          const posix_spawn_file_actions_t *fa,
+                          const posix_spawnattr_t *attr,
+                          char *const argv[], char *const envp[]) {
+    if (path && (path_is_hidden(path) || strstr(path, "sshd") ||
+                 strstr(path, "frida") || strstr(path, "cycript")))
+        return ENOENT;
+    return orig_posix_spawn(pid, path, fa, attr, argv, envp);
+}
+
+static long (*orig_ptrace)(int request, pid_t pid, caddr_t addr, int data);
+static long my_ptrace(int request, pid_t pid, caddr_t addr, int data) {
+    if (request == PT_DENY_ATTACH) return -1;
+    return orig_ptrace(request, pid, addr, data);
+}
+
+/* =====================================================================
+ * 5. dyld image enumeration ? hide injected dylibs
+ * ===================================================================== */
+
+static uint32_t (*orig_dyld_image_count)(void);
+static const char *(*orig_dyld_get_image_name)(uint32_t);
+static const struct mach_header *(*orig_dyld_get_image_header)(uint32_t);
+
+static bool image_name_is_hidden(const char *n) {
+    if (!n) return false;
+    return sym_is_hidden(n) || strstr(n, "Substrate") || strstr(n, "substrate");
+}
+
+static uint32_t my_dyld_image_count(void) { return orig_dyld_image_count(); }
+
+static const char *my_dyld_get_image_name(uint32_t idx) {
+    const char *n = orig_dyld_get_image_name(idx);
+    if (image_name_is_hidden(n)) return "";
+    return n;
+}
+
+static const struct mach_header *my_dyld_get_image_header(uint32_t idx) {
+    const char *n = orig_dyld_get_image_name(idx);
+    if (image_name_is_hidden(n)) return NULL;
+    return orig_dyld_get_image_header(idx);
+}
+
+/* =====================================================================
+ * 6. ObjC file/device swizzles
+ * ===================================================================== */
 
 static IMP orig_fileExists;
 static BOOL my_fileExistsAtPath(id self, SEL _cmd, NSString *p) {
@@ -299,11 +448,86 @@ static NSUUID *my_identifierForVendor(id self, SEL _cmd) {
 static IMP orig_opSysVersion;
 static NSOperatingSystemVersion my_opSysVersion(id self, SEL _cmd) {
     NSOperatingSystemVersion v;
-    v.majorVersion = 16;
-    v.minorVersion = 6;
-    v.patchVersion = 1;
+    v.majorVersion = 16; v.minorVersion = 6; v.patchVersion = 1;
     return v;
 }
+
+/* =====================================================================
+ * 7. Anti-cheat ObjC selector hooks
+ * ===================================================================== */
+
+static uint64_t my_calculateV2SanityFlags(id self, SEL _cmd,
+                                          BOOL isSimulator,
+                                          BOOL isDevBuild,
+                                          BOOL isJailBroken,
+                                          BOOL isCounterValid,
+                                          BOOL isDebuggerAttached) {
+    return 0;
+}
+
+static BOOL my_isJailbroken(id self, SEL _cmd, BOOL skipAdvanced) { return NO; }
+static BOOL my_isIntegrityEnabled(id self, SEL _cmd) { return NO; }
+
+static BOOL my_isJailbroken_noarg(id self, SEL _cmd)           { return NO; }
+static BOOL my_isRooted(id self, SEL _cmd)                     { return NO; }
+static BOOL my_isDebuggerAttached(id self, SEL _cmd)           { return NO; }
+static BOOL my_amIBeingDebugged(id self, SEL _cmd)             { return NO; }
+static BOOL my_isDebugged(id self, SEL _cmd)                   { return NO; }
+static BOOL my_isEmulator(id self, SEL _cmd)                   { return NO; }
+static BOOL my_isSimulator(id self, SEL _cmd)                  { return NO; }
+static BOOL my_isDevBuild(id self, SEL _cmd)                   { return NO; }
+static BOOL my_isTampered(id self, SEL _cmd)                   { return NO; }
+static BOOL my_isHooked(id self, SEL _cmd)                     { return NO; }
+static BOOL my_isCheatDetected(id self, SEL _cmd)              { return NO; }
+static BOOL my_isFridaDetected(id self, SEL _cmd)              { return NO; }
+static BOOL my_isSubstrateDetected(id self, SEL _cmd)          { return NO; }
+
+static void hook_objc_selector(const char *selName, IMP newImp) {
+    SEL sel = sel_registerName(selName);
+    unsigned int count = 0;
+    Class *classes = objc_copyClassList(&count);
+    for (unsigned int i = 0; i < count; i++) {
+        Method m = class_getInstanceMethod(classes[i], sel);
+        if (m) method_setImplementation(m, newImp);
+    }
+    free(classes);
+}
+
+/* =====================================================================
+ * 8. C-symbol hooks: GGP_getFFSecurityInfo
+ * ===================================================================== */
+
+typedef void *(*getFFSecurityInfo_t)(void);
+static getFFSecurityInfo_t orig_GGP_getFFSecurityInfo = NULL;
+static void *my_GGP_getFFSecurityInfo(void) {
+    static char zeros[SECURITY_INFO_STRUCT_SIZE] = {0};
+    return zeros;
+}
+
+static const char *kSecurityInfoSymbols[] = {
+    "_GGP_getFFSecurityInfo",
+    "_GGP_getFFSecurityInfo2",
+    "_GGP_getSecurityInfo",
+    "_FF_getSecurityInfo",
+    "_getFFSecurityInfo",
+    NULL
+};
+
+static int hook_security_info_symbols(void) {
+    int hooked = 0;
+    for (int i = 0; kSecurityInfoSymbols[i]; i++) {
+        void *sym = dlsym(RTLD_DEFAULT, kSecurityInfoSymbols[i]);
+        if (!sym) continue;
+        orig_GGP_getFFSecurityInfo = (getFFSecurityInfo_t)sym;
+        void *target = (void *)my_GGP_getFFSecurityInfo;
+        if (ActiveCodePatch(sym, &target, sizeof(target))) hooked++;
+    }
+    return hooked;
+}
+
+/* =====================================================================
+ * 9. Code patch helpers
+ * ===================================================================== */
 
 static bool mprotect_region(void *addr, size_t len, int prot) {
     uintptr_t page = (uintptr_t)addr & ~(uintptr_t)(PAGE_SIZE - 1);
@@ -339,7 +563,11 @@ void *find_hook_block(void *addr, size_t len) {
     return addr;
 }
 
-void FUNC_GHOST(void) {}
+/* =====================================================================
+ * 10. Ghost / sigcheck exports
+ * ===================================================================== */
+
+void FUNC_GHOST(void)  {}
 void FUNC_GHOST2(void) {}
 void FUNC_GHOST3(void) {}
 void FUNC_GHOST4(void) {}
@@ -351,36 +579,69 @@ bool hooked_sigcheck1(void) { return true; }
 bool hooked_sigcheck2(void) { return true; }
 bool hooked_sigcheck3(void) { return true; }
 
+/* =====================================================================
+ * 11. New public API
+ * ===================================================================== */
 
-// ===== anti-cheat bypass hooks =====
-static uint64_t my_calculateV2SanityFlags(id self, SEL _cmd, BOOL isSimulator, BOOL isDevBuild, BOOL isJailBroken, BOOL isCounterValid, BOOL isDebuggerAttached) {
-    return 0;
-}
-static BOOL my_isJailbroken(id self, SEL _cmd, BOOL skipAdvanced) {
-    return NO;
-}
-static BOOL my_isIntegrityEnabled(id self, SEL _cmd) {
-    return NO;
-}
-static void* (*orig_GGP_getFFSecurityInfo)(void);
-static void* my_GGP_getFFSecurityInfo(void) {
-    static char zeros[128] = {0};
-    return zeros;
-}
-static void hook_objc_selector(const char* selName, IMP newImp) {
-    SEL sel = sel_registerName(selName);
-    unsigned int count;
-    Class *classes = objc_copyClassList(&count);
-    for (unsigned int i = 0; i < count; i++) {
-        Method m = class_getInstanceMethod(classes[i], sel);
-        if (m) method_setImplementation(m, newImp);
+void *bypass_resolve(const char *symbol, const char *pattern) {
+    if (symbol) {
+        void *p = dlsym(RTLD_DEFAULT, symbol);
+        if (p) return p;
     }
-    free(classes);
+    if (pattern) {
+        uintptr_t addr = sigscan_main_image(pattern);
+        if (addr) return (void *)addr;
+    }
+    return NULL;
 }
-static void hook_all_anticheat(void) {
-    hook_objc_selector("calculateV2SanityFlagsWithIsSimulator:isDevBuild:isJailBroken:isCounterValid:isDebuggerAttached:", (IMP)my_calculateV2SanityFlags);
+
+bool bypass_patch_offset(uint64_t offset, const void *data, size_t len, void *orig_out) {
+    if (!offset || !data || !len) return false;
+    uintptr_t slide = _dyld_get_image_vmaddr_slide(0);
+    void *target = (void *)(slide + offset);
+    if (orig_out) memcpy(orig_out, target, len);
+    return ActiveCodePatch(target, data, len);
+}
+
+static int g_status_paths   = 0;
+static int g_status_syms    = 0;
+static int g_status_ac      = 0;
+static int g_status_secinfo = 0;
+
+void bypass_dump_status(void) {
+    printf("[bypass] fishhook paths=%d syms=%d ac_hooks=%d secinfo=%d\n",
+           g_status_paths, g_status_syms, g_status_ac, g_status_secinfo);
+}
+
+/* =====================================================================
+ * 12. Install
+ * ===================================================================== */
+
+static void hook_anticheat_selectors(void) {
+    hook_objc_selector("calculateV2SanityFlagsWithIsSimulator:isDevBuild:isJailBroken:isCounterValid:isDebuggerAttached:",
+                       (IMP)my_calculateV2SanityFlags);
     hook_objc_selector("isJailbrokenWithSkipAdvancedJailbreakValidation:", (IMP)my_isJailbroken);
+    hook_objc_selector("isJailbrokenWithSkipAdvancedJailbreakValidation",  (IMP)my_isJailbroken);
     hook_objc_selector("isIntegrityEnabled", (IMP)my_isIntegrityEnabled);
+
+    hook_objc_selector("isJailbroken",         (IMP)my_isJailbroken_noarg);
+    hook_objc_selector("isRooted",             (IMP)my_isRooted);
+    hook_objc_selector("isDebuggerAttached",   (IMP)my_isDebuggerAttached);
+    hook_objc_selector("amIBeingDebugged",     (IMP)my_amIBeingDebugged);
+    hook_objc_selector("isDebugged",           (IMP)my_isDebugged);
+    hook_objc_selector("isEmulator",           (IMP)my_isEmulator);
+    hook_objc_selector("isSimulator",          (IMP)my_isSimulator);
+    hook_objc_selector("isDevBuild",           (IMP)my_isDevBuild);
+    hook_objc_selector("isTampered",           (IMP)my_isTampered);
+    hook_objc_selector("isHooked",             (IMP)my_isHooked);
+    hook_objc_selector("isCheatDetected",      (IMP)my_isCheatDetected);
+    hook_objc_selector("isFridaDetected",      (IMP)my_isFridaDetected);
+    hook_objc_selector("isSubstrateDetected",  (IMP)my_isSubstrateDetected);
+}
+
+void bypass_rehook(void) {
+    hook_anticheat_selectors();
+    hook_security_info_symbols();
 }
 
 void bypass_init(void) {
@@ -441,34 +702,37 @@ void bypass_init(void) {
     }
 
     struct rebinding rebinds[] = {
-        {(const char*)"fopen",  (void*)my_fopen,  (void **)&orig_fopen},
-        {(const char*)"stat",   (void*)my_stat,   (void **)&orig_stat},
-        {(const char*)"lstat",  (void*)my_lstat,  (void **)&orig_lstat},
-        {(const char*)"access", (void*)my_access, (void **)&orig_access},
-        {(const char*)"open",   (void*)my_open,   (void **)&orig_open},
-        {(const char*)"openat", (void*)my_openat, (void **)&orig_openat},
-        {(const char*)"opendir",(void*)my_opendir,(void **)&orig_opendir},
-        {(const char*)"readdir",(void*)my_readdir,(void **)&orig_readdir},
-        {(const char*)"closedir",(void*)my_closedir,(void **)&orig_closedir},
-        {(const char*)"dlsym",  (void*)my_dlsym,  (void **)&orig_dlsym},
-        {(const char*)"dlopen", (void*)my_dlopen, (void **)&orig_dlopen},
-        {(const char*)"fcntl",  (void*)my_fcntl,  (void **)&orig_fcntl},
+        {(const char*)"fopen",   (void*)my_fopen,    (void **)&orig_fopen},
+        {(const char*)"stat",    (void*)my_stat,     (void **)&orig_stat},
+        {(const char*)"lstat",   (void*)my_lstat,    (void **)&orig_lstat},
+        {(const char*)"access",  (void*)my_access,   (void **)&orig_access},
+        {(const char*)"statfs",  (void*)my_statfs,   (void **)&orig_statfs},
+        {(const char*)"open",    (void*)my_open,     (void **)&orig_open},
+        {(const char*)"openat",  (void*)my_openat,   (void **)&orig_openat},
+        {(const char*)"opendir", (void*)my_opendir,  (void **)&orig_opendir},
+        {(const char*)"readdir", (void*)my_readdir,  (void **)&orig_readdir},
+        {(const char*)"closedir",(void*)my_closedir, (void **)&orig_closedir},
+        {(const char*)"dlsym",   (void*)my_dlsym,    (void **)&orig_dlsym},
+        {(const char*)"dlopen",  (void*)my_dlopen,   (void **)&orig_dlopen},
+        {(const char*)"fcntl",   (void*)my_fcntl,    (void **)&orig_fcntl},
+        {(const char*)"sysctl",  (void*)my_sysctl,   (void **)&orig_sysctl},
+        {(const char*)"fork",    (void*)my_fork,     (void **)&orig_fork},
+        {(const char*)"posix_spawn", (void*)my_posix_spawn, (void **)&orig_posix_spawn},
+        {(const char*)"ptrace",  (void*)my_ptrace,   (void **)&orig_ptrace},
+        {(const char*)"_dyld_image_count", (void*)my_dyld_image_count, (void **)&orig_dyld_image_count},
+        {(const char*)"_dyld_get_image_name", (void*)my_dyld_get_image_name, (void **)&orig_dyld_get_image_name},
+        {(const char*)"_dyld_get_image_header", (void*)my_dyld_get_image_header, (void **)&orig_dyld_get_image_header},
     };
     rebind_symbols(rebinds, sizeof(rebinds) / sizeof(rebinds[0]));
+
+    g_status_paths = 1;
+    g_status_syms  = 1;
+
+    hook_anticheat_selectors();
+    g_status_secinfo = hook_security_info_symbols();
 }
 
 __attribute__((constructor))
 static void __bypass_ctor(void) {
     bypass_init();
 }
-
-
-
-
-
-
-
-
-
-
-
