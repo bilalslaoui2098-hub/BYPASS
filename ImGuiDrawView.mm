@@ -749,7 +749,7 @@ static float networkColor[3] = {0.2f, 0.6f, 1.0f};
 
     static bool ghostState = false;
 
-    void* ghostMain = (void*)getRealOffset(ENCRYPTOFFSET("0x105B92280"));    
+    void* ghostMain = (void*)getRealOffset(ENCRYPTOFFSET("0x104AC7E08"));    
 
     if (sender.on && !ghostState) {
         satoo((void*[]){ ghostMain },
