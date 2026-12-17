@@ -1,34 +1,38 @@
-﻿name: Build bypass.a
-on: [push, workflow_dispatch]
+name: Build vesper
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install clang & lld & llvm
+
+      - name: Install Theos + ldid
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld llvm
-      - name: Download iOS SDK headers (darling / SDK repo)
+          brew install ldid
+          git clone --recursive https://github.com/theos/theos.git C:\Users\pc/theos
+          C:\Users\pc/theos/bin/dm.pl
+
+      - name: Build bypass.a
         run: |
-          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          # grab just iPhoneOS12.0 or any available iPhoneOS sdk
-          ls /tmp/sdks | head
-          SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | head -1)
-          echo "SDK=$SDK"
-      - name: Build
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -c fishhook.c -o fishhook.o
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -c sigscan.c -o sigscan.o
+          xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -std=c++17 -fobjc-arc -fobjc-runtime=ios-12.0 -c bypass.mm -o bypass.o
+          xcrun ar rcs bypass.a bypass.o fishhook.o sigscan.o
+
+      - name: Build vesper.dylib
         run: |
-          SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | head -1)
-          # symlink SDK headers into clang's include path
-          mkdir -p /tmp/sdkinc
-          cp -r "$SDK/usr/include" /tmp/sdkinc/ 2>/dev/null || true
-          cp -r "$SDK/System/Library/Frameworks/Foundation.framework/Headers" /tmp/sdkinc/ 2>/dev/null || true
-          # compile fishhook + bypass with the real SDK headers
-          clang -target arm64-apple-ios12.0 -isysroot "$SDK" -O2 -c fishhook.c -o fishhook.o
-          clang++ -target arm64-apple-ios12.0 -isysroot "$SDK" -std=c++17 -fobjc-arc -fobjc-runtime=ios-12.0 -O2 -c bypass.mm -o bypass.o
-          llvm-ar rcs bypass.a bypass.o fishhook.o
-          ls -la bypass.a
+          make package FINALPACKAGE=1 THEOS=$HOME/theos
+          find . -name "*.deb" -o -name "*.dylib"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: bypass
-          path: bypass.a
+          name: vesper
+          path: |
+            .theos/obj/vesper.dylib
+            packages/*.deb
