@@ -14,8 +14,10 @@ jobs:
       - name: Install Theos + ldid
         run: |
           brew install ldid
-          git clone --recursive https://github.com/theos/theos.git C:\Users\pc/theos
-          C:\Users\pc/theos/bin/dm.pl
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+          echo "$THEOS/bin" >> $GITHUB_PATH
 
       - name: Build bypass.a
         run: |
@@ -27,7 +29,7 @@ jobs:
 
       - name: Build vesper.dylib
         run: |
-          make package FINALPACKAGE=1 THEOS=$HOME/theos
+          make package FINALPACKAGE=1
           find . -name "*.deb" -o -name "*.dylib"
 
       - uses: actions/upload-artifact@v4
