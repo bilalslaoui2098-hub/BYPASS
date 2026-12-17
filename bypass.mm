@@ -499,7 +499,7 @@ static void hook_objc_selector(const char *selName, IMP newImp) {
 
 typedef void *(*getFFSecurityInfo_t)(void);
 static getFFSecurityInfo_t orig_GGP_getFFSecurityInfo = NULL;
-static void *my_GGP_getFFSecurityInfo(void) {
+static void *my_GGP_getFFSecurityInfo(id self, SEL _cmd) {
     static char zeros[SECURITY_INFO_STRUCT_SIZE] = {0};
     return zeros;
 }
@@ -637,6 +637,7 @@ static void hook_anticheat_selectors(void) {
     hook_objc_selector("isCheatDetected",      (IMP)my_isCheatDetected);
     hook_objc_selector("isFridaDetected",      (IMP)my_isFridaDetected);
     hook_objc_selector("isSubstrateDetected",  (IMP)my_isSubstrateDetected);
+    hook_objc_selector("GGP_getFFSecurityInfo", (IMP)my_GGP_getFFSecurityInfo);
 }
 
 void bypass_rehook(void) {
