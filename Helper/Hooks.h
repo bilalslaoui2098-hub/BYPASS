@@ -303,14 +303,14 @@ void game_sdk_t::init()
     this->PlayerTakeDamage = nullptr;
     this->PlayerNetworkStartWholeBodyFiring = nullptr;
     this->PlayerNetworkStopFire = nullptr;
-    this->GameFacadeCurrentLocalPlayer = (void*(*)())getRealOffset(oxo("0x05DB83E4"));
+    this->GameFacadeCurrentLocalPlayer = (void*(*)())getRealOffset(oxo("0x034CE240"));
     this->PlayerHeadPosition = (Vector3(*)(void*))getRealOffset(oxo("0x05BB5D34"));
     this->spofNick = (void(*)(void*, monoString*))getRealOffset(oxo("0x05B15AF4"));
     this->GetHp = (int (*)(void *))getRealOffset(oxo("0x05B93E38"));
     this->Component_GetTransform = (void *(*)(void *))getRealOffset(oxo("0x08D9AA20"));
     this->get_position = (Vector3(*)(void *))getRealOffset(oxo("0x08DA9F3C"));
     this->Curent_Match = (void *(*)())getRealOffset(oxo("0x05DB7F50"));
-    this->GetLocalPlayer = (void *(*)(void *))getRealOffset(oxo("0x05DB83E4"));
+    this->GetLocalPlayer = (void *(*)(void *))getRealOffset(oxo("0x034CE240"));
     this->GetHeadPositions = (void *(*)(void *))getRealOffset(oxo("0x05BB5D34"));
     this->get_camera = (void *(*)())getRealOffset(oxo("0x08D444B8"));
     this->WorldToScreenPoint = (Vector3(*)(void *, Vector3))getRealOffset(oxo("0x08D43E38"));
