@@ -1,4 +1,4 @@
-﻿#import "bypass.h"
+#import "bypass.h"
 #import "Helper/Mem.h"
 #import <Metal/Metal.h>
 #import <MetalKit/MetalKit.h>
@@ -404,9 +404,9 @@ static float networkColor[3] = {0.2f, 0.6f, 1.0f};
     self.view = [[MTKView alloc] initWithFrame:CGRectMake(0, 0, w, h)];
 
     void* address[] = {
-        (void*)getRealOffset(ENCRYPTOFFSET("0x100FD150C")),
-        (void*)getRealOffset(ENCRYPTOFFSET("0x10126E760")),
-        (void*)getRealOffset(0x1051A3708)
+        (void*)getRealOffset(ENCRYPTOFFSET("0x105DB7F50")),
+        (void*)getRealOffset(ENCRYPTOFFSET("0x105DB83E4")),
+        (void*)getRealOffset(0x105B15AF4)
     };
     void* function[] = {
         (void*)Guest,
@@ -749,7 +749,7 @@ static float networkColor[3] = {0.2f, 0.6f, 1.0f};
 
     static bool ghostState = false;
 
-    void* ghostMain = (void*)getRealOffset(ENCRYPTOFFSET("0x102E2ABAC"));    
+    void* ghostMain = (void*)getRealOffset(ENCRYPTOFFSET("0x105B92280"));    
 
     if (sender.on && !ghostState) {
         satoo((void*[]){ ghostMain },
