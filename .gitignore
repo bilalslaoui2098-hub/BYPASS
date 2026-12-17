@@ -1,4 +1,4 @@
-.theos/
+﻿.theos/
 packages/
 obj/
 *.deb
@@ -6,3 +6,6 @@ obj/
 *.o
 build.log
 build_verbose.log
+
+debug_*.txt
+offset_update_*.log

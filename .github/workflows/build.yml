@@ -1,38 +1,40 @@
-﻿name: Build Tweak
-on: [push, workflow_dispatch]
+name: Build vesper
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install deps
+
+      - name: Install Theos + ldid
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq git make clang lld llvm ca-certificates curl unzip
-      - name: Install Theos
-        run: |
+          brew install ldid
           export THEOS=$HOME/theos
-          git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
-          mkdir -p $THEOS/sdks
-          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          SDK=$(ls -d /tmp/sdks/iPhoneOS*.sdk | sort -V | tail -1)
-          cp -r "$SDK" $THEOS/sdks/
-          curl -fsSL https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64 -o $THEOS/bin/ldid
-          chmod +x $THEOS/bin/ldid
-          mkdir -p $THEOS/toolchain/linux/iphone/bin
-          ln -sf /usr/bin/clang   $THEOS/toolchain/linux/iphone/bin/clang
-          ln -sf /usr/bin/clang++ $THEOS/toolchain/linux/iphone/bin/clang++
-          ln -sf /usr/bin/ld.lld  $THEOS/toolchain/linux/iphone/bin/ld
-          ln -sf /usr/bin/ld.lld  $THEOS/toolchain/linux/iphone/bin/ld.lld
-          ln -sf /usr/bin/llvm-ar $THEOS/toolchain/linux/iphone/bin/ar
-          ln -sf /usr/bin/llvm-ranlib $THEOS/toolchain/linux/iphone/bin/ranlib
-          ln -sf /usr/bin/llvm-strip $THEOS/toolchain/linux/iphone/bin/strip
-          ln -sf /usr/bin/llvm-objcopy $THEOS/toolchain/linux/iphone/bin/objcopy
+          git clone --recursive https://github.com/theos/theos.git $THEOS
           echo "THEOS=$THEOS" >> $GITHUB_ENV
-      - name: Build tweak
+          echo "$THEOS/bin" >> $GITHUB_PATH
+
+      - name: Build bypass.a
         run: |
-          make clean package THEOS=$THEOS LDFLAGS="-fuse-ld=lld"
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -c fishhook.c -o fishhook.o
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -c sigscan.c -o sigscan.o
+          xcrun --sdk iphoneos clang++ -arch arm64 -miphoneos-version-min=12.0 -isysroot "$SDK" -O2 -std=c++17 -fobjc-arc -fobjc-runtime=ios-12.0 -c bypass.mm -o bypass.o
+          xcrun ar rcs bypass.a bypass.o fishhook.o sigscan.o
+
+      - name: Build vesper.dylib
+        run: |
+          make package FINALPACKAGE=1
+          find . -name "*.deb" -o -name "*.dylib"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: vesper-package
-          path: packages/*.deb
+          name: vesper
+          path: |
+            .theos/obj/vesper.dylib
+            packages/*.deb
