@@ -20,12 +20,12 @@ struct COW_GamePlay_IHAAMHPPLMG_o {
 typedef void* DamageInfo2_o;
 monoList<float *> *LCLHHHKFCFP(void *Weapon,void *CAGCICACKCF,void *HFBDJJDICLN,bool LDGHPONPPNL,void* DamageInfo)
 {
-    return ((monoList<float *> * (*)(void*,void*,void*,bool,void*))getRealOffset(0x105F82A48))(Weapon,CAGCICACKCF,HFBDJJDICLN,LDGHPONPPNL,DamageInfo);
+    return nullptr;
 }
 
 static int GetDamage(void *pthis)
 {
-    return ((int (*)(void *))getRealOffset(0x105B93E38))(pthis);
+    return 0;
 }
 
 static void StartFiring(void *Player, void *WeaponOnHand) {
@@ -38,13 +38,13 @@ static void StopFire1(void* Player,void* WeaponOnHand){
 }
 
 static void *GetWeaponOnHand1(void *local) {
-    void *(*_GetWeaponOnHand1)(void *local) = (void *(*)(void *))getRealOffset(0x105F82A48);
+    void *(*_GetWeaponOnHand1)(void *local) = (void *(*)(void *))getRealOffset(0x105AF9898);
     return _GetWeaponOnHand1(local);
 }
 
 static int GetWeapon(void* enemy) {
-    int (*GetWeapon)(void *player) = (int(*)(void *))getRealOffset(0x105B05490);
-    return GetWeapon(enemy);
+    int (*GetWeapon)(void *player) = nullptr;
+    return GetWeapon ? GetWeapon(enemy) : 0;
 }
 
 static void* get_HeadCollider(void *pthis)
@@ -54,12 +54,12 @@ static void* get_HeadCollider(void *pthis)
 
 static void* get_gameObject(void *Pthis)
 {
-    return ((void* (*)(void *))getRealOffset(0x108D9AA20))(Pthis);
+    return ((void* (*)(void *))getRealOffset(0x108D9AA70))(Pthis);
 }
 
 static void* GKHECDLGAJA(void *pthis, void* a1)
 {
-    return ((void* (*)(void *,void *))getRealOffset(0x105DB83E4))(pthis,a1);
+    return nullptr;
 }
 
 static void StartWholeBodyFiring(void* player,void* WeaponOnHand){
@@ -73,7 +73,7 @@ static int32_t TakeDamage(void *_this, int32_t KOCMLPLOILD,COW_GamePlay_IHAAMHPP
 
 COW_GamePlay_IHAAMHPPLMG_o GetplayerID(void *_this)
 {
-    return ((COW_GamePlay_IHAAMHPPLMG_o (*)(void *))getRealOffset(0x105DB83E4))(_this);
+    COW_GamePlay_IHAAMHPPLMG_o z = {}; return z;
 }
 
 
@@ -404,7 +404,7 @@ static Vector3 PlayerHeadPosition(void* Player) {
 }
 
 static monoString* U3DStr(const char* str) {
-    monoString* (*String_CreateString)(void* _this, const char* str) = (monoString*(*)(void*, const char*))getRealOffset(0x105B15AF4);
+    monoString* (*String_CreateString)(void* _this, const char* str) = (monoString*(*)(void*, const char*))getRealOffset(0x1089AC340);
     return String_CreateString(NULL, str);
 }
 
