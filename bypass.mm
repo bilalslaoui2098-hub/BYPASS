@@ -693,6 +693,7 @@ static void hook_anticheat_selectors(void) {
     hook_objc_selector("isFridaDetected",      (IMP)my_isFridaDetected);
     hook_objc_selector("isSubstrateDetected",  (IMP)my_isSubstrateDetected);
     hook_objc_selector("GGP_getFFSecurityInfo", (IMP)my_GGP_getFFSecurityInfo);
+    hook_objc_selector("GGP_getFFSecurityInfo", (IMP)my_GGP_getFFSecurityInfo);
 }
 
 void bypass_rehook(void) {
